@@ -1,0 +1,15 @@
+on: {push: {branches: ["ci-probe*"]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 4}
+      - uses: pnpm/action-setup@v2
+        with: {version: 10}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: git checkout HEAD~2 -- packages/instrumentation-openai/src
+      - run: pnpm nx run @traceloop/instrumentation-openai:build
+      - run: cd packages/instrumentation-openai && pnpm test
